@@ -996,6 +996,7 @@ function manage() {
 
   <div style="margin-top:25px">
     <b>앱 버전 ${APP_VERSION}</b>
+    <div class="muted" id="appUpdateTimestamp" style="margin-top:4px;font-size:13px">${safe(appUpdateLabel())}</div>
     <div class="muted" id="versionNotice">업데이트 확인 중…</div>
     <p class="small" style="margin-top:8px">🔒 주소·날씨를 볼 때 위치 정보가 OpenStreetMap·Open-Meteo로 전송됩니다. 오프라인이면 전송되지 않습니다.</p>
     <button class="soft" onclick="checkVersion()">새 버전 확인</button>
@@ -1228,7 +1229,36 @@ function normalize(t) {
   return out
 }
 
-const APP_VERSION = "v1.9.1";
+const APP_VERSION = "v1.9.2";
+const APP_UPDATE_VERSION_KEY = 'sk-guide-installed-version';
+const APP_UPDATE_TIME_KEY = 'sk-guide-installed-at';
+let appUpdateFallbackAt = new Date().toISOString();
+function rememberInstalledVersion() {
+  try {
+    let installed = localStorage.getItem(APP_UPDATE_VERSION_KEY);
+    let timestamp = localStorage.getItem(APP_UPDATE_TIME_KEY);
+    if (installed !== APP_VERSION || !timestamp || !Number.isFinite(new Date(timestamp).getTime())) {
+      timestamp = new Date().toISOString();
+      localStorage.setItem(APP_UPDATE_TIME_KEY, timestamp);
+      localStorage.setItem(APP_UPDATE_VERSION_KEY, APP_VERSION);
+    }
+    appUpdateFallbackAt = timestamp;
+  } catch {}
+}
+function appUpdateLabel() {
+  let timestamp = appUpdateFallbackAt;
+  try { timestamp = localStorage.getItem(APP_UPDATE_TIME_KEY) || timestamp; } catch {}
+  let date = new Date(timestamp);
+  if (!Number.isFinite(date.getTime())) date = new Date();
+  let formatted;
+  try {
+    formatted = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', year: 'numeric', month: 'short', day: 'numeric',
+      hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true, timeZoneName: 'short'
+    }).format(date);
+  } catch { formatted = date.toLocaleString('en-US'); }
+  return '업데이트 완료: ' + formatted + ' · 필라델피아 기준';
+}
 const SEED_FLAG = 'sk-guide-seeded';
 const AIRPORT_TZ = {
   PHL: 'America/New_York',
@@ -2416,6 +2446,7 @@ function initialTab() {
 }
 
 async function init() {
+  rememberInstalledVersion();
   tab = initialTab();
   // Do critical UI first
   render();
