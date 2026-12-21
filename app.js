@@ -1229,20 +1229,25 @@ function normalize(t) {
   return out
 }
 
-const APP_VERSION = "v1.9.2";
+const APP_VERSION = "v1.9.3";
 const APP_UPDATE_VERSION_KEY = 'sk-guide-installed-version';
 const APP_UPDATE_TIME_KEY = 'sk-guide-installed-at';
+const APP_UPDATE_NOTICE_KEY = 'sk-guide-update-notice';
 let appUpdateFallbackAt = new Date().toISOString();
+let showUpdateCompleteOnOpen = false;
 function rememberInstalledVersion() {
   try {
     let installed = localStorage.getItem(APP_UPDATE_VERSION_KEY);
     let timestamp = localStorage.getItem(APP_UPDATE_TIME_KEY);
+    let isUpdate = Boolean(installed && installed !== APP_VERSION);
     if (installed !== APP_VERSION || !timestamp || !Number.isFinite(new Date(timestamp).getTime())) {
       timestamp = new Date().toISOString();
       localStorage.setItem(APP_UPDATE_TIME_KEY, timestamp);
       localStorage.setItem(APP_UPDATE_VERSION_KEY, APP_VERSION);
+      if (isUpdate) localStorage.setItem(APP_UPDATE_NOTICE_KEY, APP_VERSION);
     }
     appUpdateFallbackAt = timestamp;
+    showUpdateCompleteOnOpen = localStorage.getItem(APP_UPDATE_NOTICE_KEY) === APP_VERSION;
   } catch {}
 }
 function appUpdateLabel() {
@@ -2445,11 +2450,40 @@ function initialTab() {
   return TABS.includes(h) ? h : 'home'
 }
 
+function showUpdateComplete() {
+  if (!showUpdateCompleteOnOpen || $('#updateComplete')) return;
+  let el = document.createElement('div');
+  el.className = 'update-complete';
+  el.id = 'updateComplete';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-labelledby', 'updateCompleteTitle');
+  el.innerHTML = `<div class="update-complete-card">
+    <div class="update-complete-icon" aria-hidden="true">✓</div>
+    <div class="eyebrow">UPDATE COMPLETE</div>
+    <h2 id="updateCompleteTitle">앱 업데이트가 완료되었습니다</h2>
+    <p>${APP_VERSION} 새 버전이 이 기기에 적용되었습니다.</p>
+    <div class="update-complete-time">${safe(appUpdateLabel())}</div>
+    <button class="primary" type="button" onclick="dismissUpdateComplete()">확인하고 시작하기</button>
+  </div>`;
+  document.body.appendChild(el);
+  el.querySelector('button')?.focus()
+}
+
+function dismissUpdateComplete() {
+  showUpdateCompleteOnOpen = false;
+  try {
+    if (localStorage.getItem(APP_UPDATE_NOTICE_KEY) === APP_VERSION) localStorage.removeItem(APP_UPDATE_NOTICE_KEY)
+  } catch {}
+  $('#updateComplete')?.remove()
+}
+
 async function init() {
   rememberInstalledVersion();
   tab = initialTab();
   // Do critical UI first
   render();
+  requestAnimationFrame(showUpdateComplete);
   
   // Non-blocking initialization
   setTimeout(async () => {

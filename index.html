@@ -100,7 +100,16 @@ input,textarea,select{font-size:16px}
 textarea{line-height:1.55}
 .sw-update{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:1200;background:#0b3d2e;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px #0005;font-weight:750;font-size:15px}
 .sw-update button{background:#fff;color:#0b3d2e;border:0;border-radius:10px;padding:9px 13px;font-weight:850;margin-left:auto;min-height:40px}
-@media (prefers-reduced-motion:reduce){.top-cell{transition:none!important}}
+.update-complete{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;padding:22px;background:rgba(8,29,23,.72);backdrop-filter:blur(5px)}
+.update-complete-card{width:min(100%,420px);background:#fff;border-radius:24px;padding:28px 22px 22px;text-align:center;box-shadow:0 24px 70px #0007;animation:update-complete-in .28s ease-out}
+.update-complete-icon{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#17644e;color:#fff;font-size:36px;font-weight:900;box-shadow:0 0 0 9px #e1f0e8}
+.update-complete-card .eyebrow{margin-top:20px;letter-spacing:1.4px}
+.update-complete-card h2{margin:7px 0 9px;font-size:24px;color:#14372d}
+.update-complete-card p{margin:0;color:#405b53;font-size:17px;line-height:1.55!important}
+.update-complete-time{margin:17px 0;padding:12px;border:1px solid #cce2d6;border-radius:12px;background:#f1f8f4;color:#245b49;font-size:14px;font-weight:750;line-height:1.45!important}
+.update-complete-card button{width:100%;min-height:50px;font-size:17px}
+@keyframes update-complete-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.top-cell{transition:none!important}.update-complete-card{animation:none}}
 </style>
 <style>html,body,body *{line-height:var(--type-line-height,1.2)!important}#app .source-day li,#app .flight-chip,#app .source-hotel,#app .source-warning,#app .source-note{letter-spacing:var(--type-spacing,0px)!important}</style>
 <style>
@@ -124,4 +133,4 @@ textarea{line-height:1.55}
 .guide-kv dt{color:#195947;font-weight:800;font-size:15px;white-space:nowrap;padding-top:2px}
 .guide-kv dd{margin:0;font-size:16.5px;line-height:1.45}
 </style>
-</head><body><main><div class="top"><b>SK 여행</b></div><div id="app"></div></main><nav class="tabbar" id="tabs"></nav><div id="modal" class="modal hidden"><div class="modalBody"><div class="modalHead row"><b id="modalTitle"></b><button class="soft" onclick="closeModal()">닫기 ✕</button></div><div id="modalContent"></div></div></div><script src="jszip.min.js"></script><script src="app.js?v=1.9.2"></script></body></html>
+</head><body><main><div class="top"><b>SK 여행</b></div><div id="app"></div></main><nav class="tabbar" id="tabs"></nav><div id="modal" class="modal hidden"><div class="modalBody"><div class="modalHead row"><b id="modalTitle"></b><button class="soft" onclick="closeModal()">닫기 ✕</button></div><div id="modalContent"></div></div></div><script src="jszip.min.js"></script><script src="app.js?v=1.9.3"></script></body></html>
